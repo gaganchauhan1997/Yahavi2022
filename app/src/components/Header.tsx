@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingCart, Menu, X, Heart, User } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Search, ShoppingCart, Menu, X, Heart, User, ChevronDown, ArrowRight } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { categories } from "@/data/products";
 import { isAuthenticated, logout } from "@/lib/auth";
@@ -8,7 +8,20 @@ import InstallButton from "@/components/InstallButton";
 import MobileSidebar from "@/components/MobileSidebar";
 import SearchAutocomplete from "@/components/SearchAutocomplete";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import "./Header.css";
 
+const primaryLinks = [
+  { to: "/shop", label: "Shop" },
+  { to: "/courses", label: "Courses" },
+  { to: "/roadmaps", label: "Roadmaps" },
+  { to: "/hacked-news", label: "News" },
+];
+const utilityLinks = [
+  { to: "/testimonials", label: "Reviews" },
+  { to: "/sponsor", label: "Sponsor" },
+  { to: "/about", label: "About" },
+];
 
 export default function Header() {
   const { state, dispatch, cartCount } = useStore();
@@ -20,9 +33,8 @@ export default function Header() {
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -35,169 +47,66 @@ export default function Header() {
 
   return (
     <>
-      <header
-        className={`fixed left-0 right-0 z-50 bg-white border-b border-hack-black/10 transition-[top,box-shadow] duration-300 ${
-          isScrolled ? "shadow-md" : "shadow-sm"
-        }`}
-        style={{ top: 'var(--hk-ann-h, 0px)' }}
-      >
-        <div className="w-full px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 lg:h-18">
-            {/* Left: Menu + Logo */}
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => dispatch({ type: "TOGGLE_SIDEBAR" })}
-                className="p-2 -ml-2 hover:bg-hack-black/5 rounded-full transition-colors lg:block hidden"
-                aria-label="Open categories"
-              >
-                <Menu className="w-5 h-5 text-hack-black" />
-              </button>
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="p-2 -ml-2 hover:bg-hack-black/5 rounded-full transition-colors lg:hidden"
-                aria-label="Toggle menu"
-              >
-                {isMobileMenuOpen ? (
-                  <X className="w-5 h-5 text-hack-black" />
-                ) : (
-                  <Menu className="w-5 h-5 text-hack-black" />
-                )}
-              </button>
-              <Link
-                to="/"
-                onClick={closeMobileMenu}
-                aria-label="HackKnow home"
-                className="flex items-center gap-2 group"
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex items-center justify-center w-9 h-9 lg:w-10 lg:h-10 rounded-lg bg-hack-yellow text-hack-black border-2 border-hack-black font-display font-extrabold text-xl lg:text-2xl shadow-[3px_3px_0_0_#0A0A0A] group-hover:translate-x-[1px] group-hover:translate-y-[1px] group-hover:shadow-[2px_2px_0_0_#0A0A0A] transition-all"
-                >
-                  H
-                </span>
-                <span className="font-display font-bold text-xl lg:text-2xl tracking-tight text-hack-black">
-                  HACKKNOW
-                </span>
-              </Link>
-              <span className="hidden sm:inline-block text-[10px] font-mono uppercase tracking-widest text-hack-black/50 -ml-1">
-                Digital Marketplace
-              </span>
-            </div>
-
-            {/* Center: Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-6">
-              <Link to="/shop" onClick={closeMobileMenu}
-                className="text-sm font-bold text-hack-black hover:text-hack-magenta transition-colors">
-                Shop
-              </Link>
-              <Link to="/courses" onClick={closeMobileMenu}
-                className="text-sm font-bold text-hack-black hover:text-hack-magenta transition-colors">
-                Courses
-              </Link>
-              <Link to="/roadmaps" onClick={closeMobileMenu}
-                className="text-sm font-bold text-hack-black hover:text-hack-magenta transition-colors">
-                Roadmaps
-              </Link>
-              <Link to="/hacked-news" onClick={closeMobileMenu}
-                className="text-sm font-bold text-hack-black hover:text-hack-magenta transition-colors">
-                News
-              </Link>
-              <Link to="/mis-templates" onClick={closeMobileMenu}
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-hack-black hover:text-hack-magenta transition-colors">
-                MIS
-                <span className="px-1.5 py-0.5 bg-hack-yellow border border-hack-black rounded text-[10px] font-mono">90% OFF</span>
-              </Link>
-              <Link to="/testimonials" onClick={closeMobileMenu}
-                className="text-sm font-bold text-hack-black hover:text-hack-magenta transition-colors">
-                Reviews
-              </Link>
-              <Link to="/sponsor" onClick={closeMobileMenu}
-                className="text-sm font-bold text-hack-black hover:text-hack-magenta transition-colors">
-                Sponsor
-              </Link>
-              <Link to="/about" onClick={closeMobileMenu}
-                className="text-sm font-bold text-hack-black hover:text-hack-magenta transition-colors">
-                About
-              </Link>
-            </nav>
-
-            {/* Right: Search + Cart + Wishlist */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="p-2 hover:bg-hack-black/5 rounded-full transition-colors"
-                aria-label="Search"
-              >
-                {isSearchOpen ? (
-                  <X className="w-5 h-5 text-hack-black" />
-                ) : (
-                  <Search className="w-5 h-5 text-hack-black" />
-                )}
-              </button>
-              <Link
-                to="/account/wishlist"
-                aria-label="Wishlist"
-                onClick={closeMobileMenu}
-                className="p-2 hover:bg-hack-black/5 rounded-full transition-colors relative hidden sm:block"
-              >
-                <Heart className="w-5 h-5 text-hack-black" />
-                {state.wishlist.length > 0 && (
-                  <span className="absolute top-0 right-0 w-4 h-4 bg-hack-magenta text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                    {state.wishlist.length}
-                  </span>
-                )}
-              </Link>
+      <header className={`hk-header${isScrolled ? " hk-header--scrolled" : ""}`}>
+        <div className="hk-header__inner">
+          <div className="hk-header__utility">
+            <span className="hk-header__tagline"><span aria-hidden="true" />Built for curious minds.</span>
+            <nav aria-label="Company" className="hk-header__company">
+              {utilityLinks.map(({ to, label }) => <Link key={to} to={to}>{label}</Link>)}
               <VerifiedBadge variant="header" />
-              <Link
-                to="/account"
-                aria-label="My account"
-                onClick={closeMobileMenu}
-                className="p-2 hover:bg-hack-black/5 rounded-full transition-colors hidden sm:block"
-              >
-                <User className="w-5 h-5 text-hack-black" />
+            </nav>
+          </div>
+          <div className="hk-header__bar">
+            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="hk-header__icon hk-header__mobile-menu" aria-label="Toggle menu" aria-expanded={isMobileMenuOpen}>
+              {isMobileMenuOpen ? <X /> : <Menu />}
+            </button>
+            <Link to="/" onClick={closeMobileMenu} aria-label="HackKnow home" className="hk-header__brand">
+              <span className="hk-header__monogram" aria-hidden="true">H</span>
+              <span className="hk-header__wordmark">HACKKNOW<span>DIGITAL MARKETPLACE</span></span>
+            </Link>
+            <nav className="hk-header__nav" aria-label="Main navigation">
+              {primaryLinks.map(({ to, label }) => (
+                <NavLink key={to} to={to} className={({ isActive }) => `hk-header__nav-link${isActive ? " is-active" : ""}`}>
+                  <span className="hk-header__active-dot" aria-hidden="true" />{label}
+                </NavLink>
+              ))}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="hk-header__nav-link">More <ChevronDown size={16} /></DropdownMenuTrigger>
+                <DropdownMenuContent align="end" sideOffset={16} className="hk-header__dropdown">
+                  <DropdownMenuItem onSelect={() => dispatch({ type: "TOGGLE_SIDEBAR" })}>Browse categories</DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/free-excel-templates">Free Excel templates</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/blog">Blog & tutorials</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/support">Help & support</Link></DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </nav>
+            <div className="hk-header__actions">
+              <button onClick={() => setIsSearchOpen(!isSearchOpen)} className="hk-header__icon" aria-label="Search" aria-expanded={isSearchOpen} aria-controls="header-search">
+                {isSearchOpen ? <X /> : <Search />}
+              </button>
+              <Link to="/account/wishlist" aria-label="Wishlist" onClick={closeMobileMenu} className="hk-header__icon hk-header__desktop-action">
+                <Heart />
+                {state.wishlist.length > 0 && <span className="hk-header__count">{state.wishlist.length}</span>}
               </Link>
-              <InstallButton />
-              <button
-                onClick={() => dispatch({ type: "TOGGLE_CART" })}
-                className="p-2 hover:bg-hack-black/5 rounded-full transition-colors relative"
-                aria-label="Open cart"
-              >
-                <ShoppingCart className="w-5 h-5 text-hack-black" />
-                {cartCount > 0 && (
-                  <span className="absolute top-0 right-0 w-4 h-4 bg-hack-yellow text-hack-black text-[10px] font-bold rounded-full flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
+              <Link to="/account" aria-label="My account" onClick={closeMobileMenu} className="hk-header__icon hk-header__desktop-action"><User /></Link>
+              <div className="hk-header__install"><InstallButton /></div>
+              <button onClick={() => dispatch({ type: "TOGGLE_CART" })} className="hk-header__icon" aria-label="Open cart">
+                <ShoppingCart />
+                {cartCount > 0 && <span className="hk-header__count">{cartCount}</span>}
               </button>
             </div>
           </div>
-        </div>
-
-        {/* Search Bar — AJAX autocomplete dropdown */}
-        {isSearchOpen && (
-          <div className="border-t border-hack-black/10 bg-white">
-            <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
-              <SearchAutocomplete
-                query={searchQuery}
-                onQueryChange={setSearchQuery}
-                onSubmit={submitSearch}
-                onPickResult={() => setIsSearchOpen(false)}
-                autoFocus
-              />
+          <Link to="/mis-templates" className="hk-header__offer"><span>MIS</span><span aria-hidden="true">/</span> UP TO 90% OFF <ArrowRight size={18} /></Link>
+          {isSearchOpen && (
+            <div id="header-search" className="hk-header__search">
+              <SearchAutocomplete query={searchQuery} onQueryChange={setSearchQuery} onSubmit={submitSearch} onPickResult={() => setIsSearchOpen(false)} autoFocus />
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </header>
-
-      {/* Mobile Menu — multi-level drawer */}
-      {isMobileMenuOpen && (
-        <MobileSidebar
-          onClose={closeMobileMenu}
-          shopCategories={categories}
-          onSignOut={() => { logout(); closeMobileMenu(); navigate('/'); }}
-          isAuthed={isAuthenticated()}
-        />
-      )}
+      {/* Existing pages reserve 64/72px for navigation; reserve the additional header height here. */}
+      <div className="hk-header__offset" aria-hidden="true" />
+      {isMobileMenuOpen && <MobileSidebar onClose={closeMobileMenu} shopCategories={categories} onSignOut={() => { logout(); closeMobileMenu(); navigate('/'); }} isAuthed={isAuthenticated()} />}
     </>
   );
 }
