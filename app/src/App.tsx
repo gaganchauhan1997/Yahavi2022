@@ -9,7 +9,6 @@ import Header from './components/Header';
 import MobileBottomBar from './components/MobileBottomBar';
 import YahaviAI from './components/YahaviAI';
 import CookieConsent from './components/CookieConsent';
-import AnnouncementBar from './components/AnnouncementBar';
 import StickyCheckoutBar from './components/StickyCheckoutBar';
 import { StoreProvider } from './context/StoreContext';
 import { installFetchInterceptor } from './lib/fetch-interceptor';
@@ -130,7 +129,6 @@ function App() {
           <RouteTransition />
           <RouteMetaManager />
           <YahaviAI />
-          <AnnouncementBar />
           <Header />
           <CategorySidebar />
           <CartDrawer />
