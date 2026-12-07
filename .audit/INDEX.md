@@ -2,4 +2,4 @@
 
 Newest first. Each row links to a per-run report.
 
-- 2026-12-06T22:33:59.870Z — WARN 10/11 — [report](audit-2026-12-06T22-33Z.md)
+- 2026-12-07T03:56:41.625Z — WARN 10/11 — [report](audit-2026-12-07T03-56Z.md)
